@@ -8,7 +8,24 @@
 
   "modules-left":   ["custom/logo", "hyprland/workspaces", "hyprland/window"],
   "modules-center": ["custom/clock"],
-  "modules-right":  ["custom/rec", "group/tray", "custom/gpu", "cpu", "memory", "custom/focus", "custom/nightlight", "pulseaudio", "network", "bluetooth", "battery", "custom/notification"],
+  "modules-right":  ["group/player", "custom/rec", "group/tray", "custom/gpu", "cpu", "memory", "custom/focus", "custom/nightlight", "pulseaudio", "network", "bluetooth", "battery", "custom/notification"],
+
+  // Player (player.py, MPRIS por D-Bus): ‹ voltar 10 s · pausar/tocar · › avançar 10 s.
+  // Hover no do meio = card com título, artista e barra de progresso. Some sem player.
+  "group/player": { "orientation": "inherit", "modules": ["custom/player-back", "custom/player", "custom/player-fwd"] },
+  "custom/player-back": {
+    "exec": "~/.config/hypr/scripts/player.py waybar back", "return-type": "json",
+    "on-click": "~/.config/hypr/scripts/player.py seek -10", "on-click-right": "~/.config/hypr/scripts/player.py prev"
+  },
+  "custom/player": {
+    "exec": "~/.config/hypr/scripts/player.py waybar play", "return-type": "json",
+    "on-click": "~/.config/hypr/scripts/player.py toggle", "on-click-right": "~/.config/hypr/scripts/player.py next",
+    "on-scroll-up": "~/.config/hypr/scripts/player.py seek 5", "on-scroll-down": "~/.config/hypr/scripts/player.py seek -5"
+  },
+  "custom/player-fwd": {
+    "exec": "~/.config/hypr/scripts/player.py waybar fwd", "return-type": "json",
+    "on-click": "~/.config/hypr/scripts/player.py seek 10", "on-click-right": "~/.config/hypr/scripts/player.py next"
+  },
 
   // Gravação de tela (rec.sh): "● REC 01:23" em coral enquanto grava; some parado
   "custom/rec": {

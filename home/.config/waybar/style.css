@@ -79,3 +79,9 @@ tooltip {
 
 /* Gravando: coral cheio */
 #custom-rec.on { color: #050505; background: #FF5A4E; font-weight: bold; padding: 0 10px; }
+
+/* Player: botões discretos, o do meio lima tocando */
+#custom-player-back, #custom-player, #custom-player-fwd { color: #8A8A84; padding: 0 6px; font-size: 13px; }
+#custom-player-back:hover, #custom-player-fwd:hover, #custom-player:hover { color: #C8F031; }
+#custom-player.playing { color: #C8F031; }
+#custom-player.paused  { color: #EDEDE8; }
