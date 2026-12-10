@@ -14,15 +14,22 @@ where() {   # workspace id → "workspace N · notebook|monitor externo"
 
 win=$(hyprctl activewindow -j 2>/dev/null)
 class=$(jq -r '.class // empty' <<<"$win"); ws=$(jq -r '.workspace.id // empty' <<<"$win")
+# Sem classe (ex.: jogo Bevy sem Window.name): fixa pelo título inicial da janela
+ititle=$(jq -r '.initialTitle // .title // empty' <<<"$win")
+if [[ -n $class ]]; then key_kind=c; key=$class; label="<b>$class</b>"
+else key_kind=t; key=$ititle; label="<b>$ititle</b> <span foreground='#8A8A84'>(pelo título)</span>"; fi
+esc() { sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' <<<"$1"; }
 
 rows=(); kinds=()
-if [[ -n $class && -n $ws && $ws -gt 0 ]]; then
-    rows+=("<span foreground='#C8F031'>+ fixar</span>  <b>$class</b>  <span foreground='#8A8A84'>→ $(where "$ws") (onde está agora)</span>")
+if [[ -n $key && -n $ws && $ws -gt 0 ]]; then
+    rows+=("<span foreground='#C8F031'>+ fixar</span>  $label  <span foreground='#8A8A84'>→ $(where "$ws") (onde está agora)</span>")
     kinds+=("add")
 fi
-while IFS=$'\t' read -r c w; do
-    [[ -n $c ]] || continue
-    rows+=("<span foreground='#C8F031'>■</span>  $c  <span foreground='#8A8A84'>→ $(where "$w")</span>"); kinds+=("$c")
+while IFS=$'\t' read -r k1 k2 k3; do
+    [[ -n $k1 ]] || continue
+    if [[ -z $k3 ]]; then k3=$k2; k2=$k1; k1=c; fi        # formato antigo: classe<TAB>ws
+    tag=$([[ $k1 == t ]] && echo " <span foreground='#8A8A84'>(título)</span>")
+    rows+=("<span foreground='#C8F031'>■</span>  $(esc "$k2")$tag  <span foreground='#8A8A84'>→ $(where "$k3")</span>"); kinds+=("$k1"$'\t'"$k2")
 done < "$FILE"
 
 k() { printf "<span foreground='#C8F031'>%s</span> %s" "$1" "$2"; }
@@ -37,12 +44,15 @@ rc=$?
 [[ -n $i ]] || exit 0
 kind=${kinds[$i]}
 
+# remove a linha de uma chave (tipo + valor), aceitando também o formato antigo
+drop() { awk -F'\t' -v k="$1" -v v="$2" '!(($1==k && $2==v) || (NF==2 && k=="c" && $1==v))' "$FILE" > "$FILE.tmp"; mv "$FILE.tmp" "$FILE"; }
+
 if [[ $rc == 0 && $kind == add ]]; then
-    grep -v -P "^\Q$class\E\t" "$FILE" > "$FILE.tmp"; printf '%s\t%s\n' "$class" "$ws" >> "$FILE.tmp"; mv "$FILE.tmp" "$FILE"
+    drop "$key_kind" "$key"; printf '%s\t%s\t%s\n' "$key_kind" "$key" "$ws" >> "$FILE"
     hyprctl reload >/dev/null        # aplica as regras (pins.lua relê a lista)
-    notify-send -a fixar "$class fixado" "Abre sempre em $(where "$ws"), sem pegar o foco."
+    notify-send -a fixar "$key fixado" "Abre sempre em $(where "$ws"), sem pegar o foco."
 elif [[ $rc == 10 && $kind != add ]]; then
-    grep -v -P "^\Q$kind\E\t" "$FILE" > "$FILE.tmp"; mv "$FILE.tmp" "$FILE"
+    drop "${kind%%$'\t'*}" "${kind#*$'\t'}"
     hyprctl reload >/dev/null
-    notify-send -a fixar "$kind solto" "Volta a abrir normalmente."
+    notify-send -a fixar "${kind#*$'\t'} solto" "Volta a abrir normalmente."
 fi
