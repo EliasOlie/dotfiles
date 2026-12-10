@@ -338,3 +338,4 @@ hl.window_rule({
 
 -- Visual (ricing) — sobrescreve o visual padrão acima
 require("look")
+require("pins")   -- apps fixados em monitor/workspace (Super+Ctrl+W)

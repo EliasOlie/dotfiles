@@ -6,11 +6,11 @@
   "spacing": 0,
   "margin": "0",
 
-  "modules-left":   ["custom/logo", "hyprland/workspaces", "hyprland/window"],
+  "modules-left":   ["custom/logo", "hyprland/workspaces", "group/player", "hyprland/window"],
   "modules-center": ["custom/clock"],
-  "modules-right":  ["group/player", "custom/rec", "group/tray", "custom/gpu", "cpu", "memory", "custom/focus", "custom/nightlight", "pulseaudio", "network", "bluetooth", "battery", "custom/notification"],
+  "modules-right":  ["custom/rec", "group/tray", "custom/gpu", "cpu", "memory", "custom/focus", "custom/nightlight", "pulseaudio", "network", "bluetooth", "battery", "custom/notification"],
 
-  // Player (player.py, MPRIS por D-Bus): ‹ voltar 10 s · pausar/tocar · › avançar 10 s.
+  // Player (player.py, MPRIS por D-Bus), à esquerda: ‹ voltar 10 s · pausar/tocar · › avançar 10 s.
   // Hover no do meio = card com título, artista e barra de progresso. Some sem player.
   "group/player": { "orientation": "inherit", "modules": ["custom/player-back", "custom/player", "custom/player-fwd"] },
   "custom/player-back": {

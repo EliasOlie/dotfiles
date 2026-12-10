@@ -90,6 +90,7 @@ hyprctl reload
 | `Super+Ctrl+P` | fixar janela por cima de tudo (em todos os workspaces) |
 | `Super+Y` | agyh: sessões recentes de todos os agentes (digitar filtra; Enter sem resultado = busca no histórico) · Enter retoma · `Alt+V` mostra a conversa |
 | `Super+=` / `Super+−` · `Super+Ctrl+roda` | lupa de tela: aproxima/afasta em volta do cursor (1x a 6x; afastar até o fim volta ao normal) |
+| `Super+Ctrl+W` | fixar o app da janela em foco no workspace/monitor onde ela está (abre sempre lá, quieto, sem pegar foco) · `Alt+D` remove |
 | `Super+H` | cola de atalhos: lista todos os keybinds e o que fazem (lê do Hyprland, sempre atualizada) |
 | `Super+J` | buscar no Janus (rofi) |
 | `Super+Alt+F` | modo foco: 25 min com "não perturbe" (de novo encerra) |
@@ -130,7 +131,8 @@ Os widgets ficam sobre o wallpaper (abaixo das janelas) e **só aparecem quando 
 - **Wallpaper na GPU** (`quickshell/shaders/wallpaper.frag`, compilado com `qsb` em `.frag.qsb`): grade, brilho do mouse, onda do clique e pulso da música num shader só. Em uso não anima nada sozinho (cada quadro custa CPU no Qt); com o desktop à mostra fica em ~3% de CPU.
 - **Visão geral** (`quickshell/Overview.qml`, `Super+O` no monitor em foco, `Super+Ctrl+O` em todos): cada workspace com janelas vira uma miniatura do monitor com a imagem real das janelas na posição delas; se há janela maximizada/tela cheia (que esconde as outras), as janelas são espalhadas lado a lado. Workspaces especiais (ex.: terminal suspenso) aparecem como "ESCONDIDAS". Clique na janela vai pra ela, no workspace vai pra ele, Esc fecha. As imagens são capturadas uma vez ao abrir (sem custo contínuo).
 - **Picture-in-picture do Brave:** abre pequeno (480×270), fixo por cima de tudo, no canto inferior direito (regra em `look.lua`).
-- **Player na waybar** (`hypr/scripts/player.py`, MPRIS por D-Bus, sem processo por segundo): `⏪ ⏯ ⏩` à direita (‹ › voltam/avançam 10 s, clique direito = faixa anterior/próxima, roda no do meio = ±5 s). Hover no do meio abre o card com título, artista · app, barra de progresso lima e tempo. Some quando nada está tocando.
+- **Apps fixados** (`hypr/pins.lua` + `hypr/scripts/pins.sh`, lista em `~/.local/state/eliasolie/pins.tsv`): um app fixado abre sempre no workspace dele, sem pegar o foco e sem mexer no layout de onde você está (ex.: a janela do jogo quando o build termina); uma notificação avisa onde abriu.
+- **Player na waybar** (`hypr/scripts/player.py`, MPRIS por D-Bus, sem processo por segundo): `⏪ ⏯ ⏩` à esquerda, depois dos workspaces (‹ › voltam/avançam 10 s, clique direito = faixa anterior/próxima, roda no do meio = ±5 s). Hover no do meio abre o card com título, artista · app, barra de progresso lima e tempo. Some quando nada está tocando.
 - **Gravação de tela:** `● REC 01:23` em coral na waybar enquanto grava (`rec.sh`, H.264 pela GPU Intel quando dá).
 - **Vídeo (mpv, `home/.config/mpv`):** janela limpa sem interface, fundo void, OSD em JetBrains Mono, GPU Intel; lembra a posição ao sair (`q`). Dentro do terminal: `mpvt arquivo|url`. Com `mpv-mpris` aparece no card de mídia e nas teclas de mídia.
 - **Modo descanso** (`quickshell/Idle.qml`, 2 min sem mexer em nada, respeita vídeo em tela cheia): os pontos da grade formam a hora em matriz no centro, estrelas acendem e apagam pela grade e os widgets quase somem. Mexeu, volta.

@@ -298,6 +298,7 @@ bind(mainMod .. " + minus", function() ZoomBy(-0.5) end, "zoom: afastar (até o 
 bind(mainMod .. " + CTRL + mouse_up",   function() ZoomBy(0.25) end,  "zoom: aproximar (roda)")
 bind(mainMod .. " + CTRL + mouse_down", function() ZoomBy(-0.25) end, "zoom: afastar (roda)")
 
+bind(mainMod .. " + CTRL + W", sh(scripts .. "/pins.sh"), "fixar app em monitor/workspace (abre quieto, sem foco)")
 bind(mainMod .. " + H",         sh(scripts .. "/keybinds.py"),    "mostrar todos os atalhos")
 bind(mainMod .. " + Y",         sh(scripts .. "/agyh-menu.py"),   "agyh: buscar sessões (Claude, agy…)")
 bind(mainMod .. " + J",         sh(scripts .. "/janus.py"),       "buscar no Janus")
