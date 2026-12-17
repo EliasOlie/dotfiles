@@ -53,7 +53,7 @@ tooltip {
   letter-spacing: 1px;
 }
 
-#tray, #custom-gpu, #cpu, #memory, #custom-nightlight, #custom-focus, #pulseaudio, #network, #bluetooth, #battery, #custom-notification {
+#tray, #custom-gpu, #cpu, #memory, #custom-nightlight, #custom-focus, #custom-caffeine, #pulseaudio, #network, #bluetooth, #battery, #custom-notification {
   padding: 0 10px;
   color: #8A8A84;
 }
@@ -85,3 +85,7 @@ tooltip {
 #custom-player-back:hover, #custom-player-fwd:hover, #custom-player:hover { color: #C8F031; }
 #custom-player.playing { color: #C8F031; }
 #custom-player.paused  { color: #EDEDE8; }
+
+/* Modo acordado: apagado parado, lima cheio ligado */
+#custom-caffeine.off { color: #8A8A84; }
+#custom-caffeine.on  { color: #050505; background: #C8F031; }
