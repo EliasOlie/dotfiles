@@ -7,21 +7,24 @@ import Quickshell
 //   ■ CUIDADO  (âmbar)  um item com problema
 //   ■ ATENÇÃO  (coral)  dois ou mais com problema
 // Passou o mouse, a lista abre PARA CIMA, por cima do wallpaper, sem empurrar
-// nada da tela; tirou o mouse, fecha. Clique num serviço abre o Dokploy.
+// nada da tela; tirou o mouse, fecha. Clique num serviço abre o Dokploy;
+// clique em SEGREDOS abre um terminal com `envs-cofre guardar`.
 Item {
     id: pill
     implicitWidth: tag.width
     implicitHeight: tag.height
 
-    // itens: { name, ok, detail, url }
+    // itens: { name, ok, detail, url, cmd }
     readonly property var items: {
         const out = VpsStatus.services.map(s => ({
             name: s.name.toUpperCase(), ok: s.up,
             detail: s.up ? s.ms + " ms" : (s.code ? "fora · " + s.code : "sem resposta"),
-            url: VpsStatus.panel
+            url: VpsStatus.panel, cmd: []
         }))
         out.push({ name: "BACKUP", ok: BackupStatus.fresh,
-                   detail: BackupStatus.ok ? "há " + BackupStatus.age : "sem dados", url: "" })
+                   detail: BackupStatus.ok ? "há " + BackupStatus.age : "sem dados", url: "", cmd: [] })
+        out.push({ name: "SEGREDOS", ok: SecretsStatus.fresh, detail: SecretsStatus.detail, url: "",
+                   cmd: ["kitty", "bash", "-c", "~/.local/bin/envs-cofre guardar; ~/.local/bin/envs-cofre status; read -n1 -p 'tecla para fechar'"] })
         return out
     }
     readonly property int bad: items.filter(i => !i.ok).length
@@ -97,7 +100,7 @@ Item {
                     Text {
                         x: 18; anchors.verticalCenter: parent.verticalCenter
                         text: it.modelData.name
-                        color: itMouse.containsMouse && it.modelData.url ? Theme.signal : Theme.bone
+                        color: itMouse.containsMouse && itMouse.enabled ? Theme.signal : Theme.bone
                         font.family: Theme.mono; font.pixelSize: 11; font.letterSpacing: 2
                     }
                     Text {
@@ -110,9 +113,9 @@ Item {
                         id: itMouse
                         anchors.fill: parent
                         hoverEnabled: true
-                        enabled: it.modelData.url !== ""
+                        enabled: it.modelData.url !== "" || it.modelData.cmd.length > 0
                         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        onClicked: Quickshell.execDetached(["brave", it.modelData.url])
+                        onClicked: Quickshell.execDetached(it.modelData.url !== "" ? ["brave", it.modelData.url] : it.modelData.cmd)
                     }
                 }
             }
