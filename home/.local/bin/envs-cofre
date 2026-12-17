@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# envs-cofre — guarda os arquivos de segredo da máquina no Bitwarden (via rbw)
+# e restaura numa máquina nova. Nunca imprime valores.
+#
+#   envs-cofre status         compara cada arquivo local com o cofre
+#   envs-cofre guardar [arq]  envia (cria ou atualiza) para o cofre
+#   envs-cofre restaurar [arq] baixa do cofre (faz .bak do que existir)
+#
+# Cada arquivo vira uma nota segura "env: ~/caminho" na pasta "dotfiles-envs".
+set -euo pipefail
+
+FOLDER="dotfiles-envs"
+FILES=(
+  ".zshrc.local"
+  ".config/eliasolie/agenda.env"
+  ".config/eliasolie/evolution.env"
+  ".config/agyh/config.json"
+  "work/janus/.env"
+)
+
+rbw unlocked >/dev/null 2>&1 || rbw unlock
+
+name_of() { echo "env: ~/$1"; }
+vault_notes() { rbw get --folder "$FOLDER" --raw "$(name_of "$1")" 2>/dev/null | jq -r '.notes // empty'; }
+exists() { rbw get --folder "$FOLDER" "$(name_of "$1")" >/dev/null 2>&1; }
+# rbw lê da entrada quando não é terminal: 1ª linha = senha, resto = notas
+payload() { echo "arquivo"; cat "$HOME/$1"; }
+pick() { if [[ -n "${1:-}" ]]; then echo "${1#"$HOME"/}"; else printf '%s\n' "${FILES[@]}"; fi; }
+
+status() {
+  rbw sync >/dev/null
+  while read -r f; do
+    if [[ ! -f "$HOME/$f" ]]; then
+      exists "$f" && echo "⬇  só no cofre   ~/$f" || echo "–  não existe    ~/$f"
+    elif ! exists "$f"; then
+      echo "⬆  falta guardar ~/$f"
+    elif [[ "$(vault_notes "$f")" == "$(cat "$HOME/$f")" ]]; then
+      echo "✓  igual         ~/$f"
+    else
+      echo "≠  diferente     ~/$f"
+    fi
+  done < <(pick "${1:-}")
+}
+
+guardar() {
+  rbw sync >/dev/null
+  while read -r f; do
+    [[ -f "$HOME/$f" ]] || { echo "–  pulei (não existe) ~/$f"; continue; }
+    if exists "$f"; then
+      [[ "$(vault_notes "$f")" == "$(cat "$HOME/$f")" ]] && { echo "✓  já igual ~/$f"; continue; }
+      payload "$f" | rbw edit --folder "$FOLDER" "$(name_of "$f")"
+      echo "↻  atualizado ~/$f"
+    else
+      payload "$f" | rbw add --folder "$FOLDER" "$(name_of "$f")"
+      echo "+  guardado ~/$f"
+    fi
+  done < <(pick "${1:-}")
+}
+
+restaurar() {
+  rbw sync >/dev/null
+  while read -r f; do
+    exists "$f" || { echo "–  não está no cofre ~/$f"; continue; }
+    dest="$HOME/$f"
+    if [[ -f "$dest" && "$(vault_notes "$f")" == "$(cat "$dest")" ]]; then
+      echo "✓  já igual ~/$f"; continue
+    fi
+    mkdir -p "$(dirname "$dest")"
+    [[ -f "$dest" ]] && cp -p "$dest" "$dest.bak.$(date +%Y%m%d-%H%M%S)"
+    (umask 077; vault_notes "$f" > "$dest")
+    chmod 600 "$dest"
+    echo "⬇  restaurado ~/$f"
+  done < <(pick "${1:-}")
+}
+
+case "${1:-status}" in
+  status)    status "${2:-}" ;;
+  guardar)   guardar "${2:-}" ;;
+  restaurar) restaurar "${2:-}" ;;
+  *) sed -n '2,9p' "$0"; exit 1 ;;
+esac
