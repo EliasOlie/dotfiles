@@ -21,10 +21,12 @@ FILES=(
 rbw unlocked >/dev/null 2>&1 || rbw unlock
 
 name_of() { echo "env: ~/$1"; }
-vault_notes() { rbw get --folder "$FOLDER" --raw "$(name_of "$1")" 2>/dev/null | jq -r '.notes // empty'; }
+# rbw descarta linhas que começam com "#" (trata como comentário de editor):
+# ao guardar, linhas "#..." ganham um espaço na frente; ao ler, perdem.
+vault_notes() { rbw get --folder "$FOLDER" --raw "$(name_of "$1")" 2>/dev/null | jq -r '.notes // empty' | sed 's/^ \( *\)#/\1#/'; }
 exists() { rbw get --folder "$FOLDER" "$(name_of "$1")" >/dev/null 2>&1; }
 # rbw lê da entrada quando não é terminal: 1ª linha = senha, resto = notas
-payload() { echo "arquivo"; cat "$HOME/$1"; }
+payload() { echo "arquivo"; sed 's/^\( *\)#/ \1#/' "$HOME/$1"; }
 pick() { if [[ -n "${1:-}" ]]; then echo "${1#"$HOME"/}"; else printf '%s\n' "${FILES[@]}"; fi; }
 
 status() {
