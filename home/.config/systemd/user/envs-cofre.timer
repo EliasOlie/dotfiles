@@ -1,0 +1,10 @@
+[Unit]
+Description=envs-cofre de hora em hora (recupera o que perdeu com o PC desligado)
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

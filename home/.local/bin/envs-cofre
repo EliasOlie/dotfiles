@@ -5,6 +5,8 @@
 #   envs-cofre status         compara cada arquivo local com o cofre
 #   envs-cofre guardar [arq]  envia (cria ou atualiza) para o cofre
 #   envs-cofre restaurar [arq] baixa do cofre (faz .bak do que existir)
+#   envs-cofre auto           (timer) guarda só se algum arquivo mudou; com o
+#                             cofre trancado, avisa uma vez e tenta na próxima
 #
 # Cada arquivo vira uma nota segura "env: ~/caminho" na pasta "dotfiles-envs".
 set -euo pipefail
@@ -18,7 +20,8 @@ FILES=(
   "work/janus/.env"
 )
 
-rbw unlocked >/dev/null 2>&1 || rbw unlock
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/eliasolie/envs-cofre"
+mkdir -p "$STATE"
 
 name_of() { echo "env: ~/$1"; }
 # rbw descarta linhas que começam com "#" (trata como comentário de editor):
@@ -28,6 +31,25 @@ exists() { rbw get --folder "$FOLDER" "$(name_of "$1")" >/dev/null 2>&1; }
 # rbw lê da entrada quando não é terminal: 1ª linha = senha, resto = notas
 payload() { echo "arquivo"; sed 's/^\( *\)#/ \1#/' "$HOME/$1"; }
 pick() { if [[ -n "${1:-}" ]]; then echo "${1#"$HOME"/}"; else printf '%s\n' "${FILES[@]}"; fi; }
+
+# impressão digital dos arquivos (só hashes, nunca conteúdo)
+digest() { for f in "${FILES[@]}"; do [[ -f "$HOME/$f" ]] && sha256sum "$HOME/$f"; done | sha256sum | cut -d' ' -f1; }
+
+auto() {
+  local d; d=$(digest)
+  [[ "$d" == "$(cat "$STATE/synced" 2>/dev/null)" ]] && exit 0
+  if ! rbw unlocked >/dev/null 2>&1; then
+    if [[ "$d" != "$(cat "$STATE/notified" 2>/dev/null)" ]]; then
+      notify-send -a "Cofre" -i dialog-password "Segredos mudaram" \
+        "Desbloqueie o Bitwarden (Super+Shift+P) e eu guardo no próximo ciclo, ou rode envs-cofre guardar." || true
+      echo "$d" > "$STATE/notified"
+    fi
+    echo "cofre trancado: fica para o próximo ciclo"; exit 0
+  fi
+  guardar
+  echo "$d" > "$STATE/synced"
+  notify-send -a "Cofre" -i dialog-password "Segredos guardados no Bitwarden" || true
+}
 
 status() {
   rbw sync >/dev/null
@@ -75,9 +97,12 @@ restaurar() {
   done < <(pick "${1:-}")
 }
 
+[[ "${1:-status}" == auto ]] && { auto; exit 0; }
+rbw unlocked >/dev/null 2>&1 || rbw unlock
+
 case "${1:-status}" in
   status)    status "${2:-}" ;;
-  guardar)   guardar "${2:-}" ;;
+  guardar)   guardar "${2:-}"; [[ -z "${2:-}" ]] && digest > "$STATE/synced" || true ;;
   restaurar) restaurar "${2:-}" ;;
   *) sed -n '2,9p' "$0"; exit 1 ;;
 esac

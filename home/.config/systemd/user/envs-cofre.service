@@ -1,0 +1,6 @@
+[Unit]
+Description=Guarda os arquivos de segredo no Bitwarden (envs-cofre)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/envs-cofre auto
